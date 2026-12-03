@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Lifting with Nothing: exploring simple 2D-to-3D lifting through deep linear networks and endpoint activations. Qualitative videos and interactive reconstructions.">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta property="og:title" content="Lifting with Nothing">
+  <meta property="og:description" content="Simple models. Surprising 3D structure. Explore qualitative videos and interactive reconstructions.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#6b45b8">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <title>Lifting with Nothing</title>
+  <script src="viewer.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="nav" aria-label="Main navigation"><a class="wordmark" href="#">Lifting with Nothing</a><div><a href="#overview">Overview</a><a href="#reconstructions">Explore 3D</a><a href="#videos">Videos</a></div></nav>
+<main id="main">
+  <header class="hero wrap">
+    <p class="eyebrow">2D landmarks · 3D structure</p>
+    <h1>Lifting with <span>Nothing</span></h1>
+    <p class="subtitle">Rethinking the role of nonlinearity<br class="desktop"> in 2D-to-3D lifting.</p>
+    <p class="authors">Anonymous authors <span>·</span> Under review</p>
+    <div class="hero-links"><a class="pill primary" href="#reconstructions">Explore reconstructions</a><a class="pill" href="#videos">Watch comparisons</a><span class="pill disabled" aria-disabled="true">Code · Coming soon</span></div>
+    <figure class="teaser">
+      <video controls autoplay muted loop playsinline preload="metadata" poster="assets/orbit-comparison.jpg" aria-label="360-degree qualitative comparison of bicycle, chair and human reconstructions"><source src="assets/orbit-comparison.mp4" type="video/mp4">Your browser cannot play this video. <a href="assets/orbit-comparison.mp4">Download the comparison</a>.</video>
+      <figcaption>How much complexity does 2D-to-3D lifting need? Simple landmark-based models recover structure across objects and human poses. Rotate the saved predictions yourself below.</figcaption>
+    </figure>
+  </header>
+
+  <section id="overview" class="overview section">
+    <div class="prose"><p class="eyebrow">Overview</p><h2>Simple models, surprising structure.</h2>
+    <p>Lifting 2D landmarks into 3D is an ambiguous problem. We examine how much of a lifting model’s behavior comes from depth, width, and the placement of nonlinear activations.</p>
+    <p>Our comparisons study deep linear networks and MLPs with activations only at the endpoints of their hidden stack. A sequence of affine maps can be composed into a single affine map at inference. Endpoint activations retain a small nonlinear model while allowing the intervening affine maps to collapse.</p>
+    <p>The examples here show saved predictions on PASCAL3D+ and Human3.6M. All interactive shapes are actual model outputs; ground truth is used only for display alignment.</p></div>
+    <div class="method wrap" aria-label="Deep linear and endpoint model illustration">
+      <div class="method-row"><strong class="blue">Deep linear</strong><span class="node">2D landmarks</span><span class="connector">→</span><span class="chain">Affine · Affine · Affine</span><span class="connector">→</span><span class="node">3D landmarks</span></div>
+      <div class="method-row"><strong class="purple">Endpoint MLP</strong><span class="node">2D landmarks</span><span class="connector">→</span><span class="chain"><b>Activation</b> · Affine stack · <b>Activation</b></span><span class="connector">→</span><span class="node">3D landmarks</span></div>
+      <p>Compose consecutive affine maps for deployment; retain the endpoint activations.</p>
+    </div>
+  </section>
+
+  <section id="reconstructions" class="section wrap">
+    <div class="section-heading"><p class="eyebrow">Interactive reconstructions</p><h2>A different view of the same prediction.</h2><p>Drag to rotate, scroll to zoom, and compare with the aligned ground truth.</p></div>
+    <div class="explorer">
+      <div class="toolbar"><label>Category<select id="category"><option value="bicycle">Bicycle</option><option value="chair">Chair</option><option value="h36m">Human3.6M</option></select></label><label>Held-out example<select id="example" aria-label="Held-out example"></select></label><div class="toggles"><label><input type="checkbox" id="ground-truth" checked> Ground truth</label><label><input type="checkbox" id="rotate"> Auto-rotate</label></div><button id="reset" type="button">Reset view</button></div>
+      <p id="viewer-status" role="status">Loading saved reconstructions…</p>
+      <div class="viewers">
+        <div class="view"><div class="view-title"><h3 id="left-title">Endpoint GELU</h3><span id="left-architecture"></span></div><canvas id="left-canvas" tabindex="0" aria-label="Endpoint prediction. Drag or use arrow keys to rotate; plus and minus to zoom; Home to reset.">An interactive 3D landmark reconstruction. Videos are available below.</canvas></div>
+        <div class="view"><div class="view-title"><h3 id="right-title">Deep linear</h3><span id="right-architecture"></span></div><canvas id="right-canvas" tabindex="0" aria-label="Comparison reconstruction. Drag or use arrow keys to rotate; plus and minus to zoom; Home to reset.">An interactive 3D landmark reconstruction. Videos are available below.</canvas></div>
+      </div>
+      <div class="viewer-footer"><div class="legend"><span><i class="purple-dot"></i>Endpoint GELU</span><span><i class="blue-dot"></i>Deep linear</span><span><i class="grey-line"></i>Ground truth</span></div><span>Views stay synchronized</span></div>
+    </div>
+    <p class="caption">Six shared held-out examples per category, selected by cached row order without using prediction errors. Predictions are fixed; only the viewing angle changes. Saved similarity alignment uses ground truth for display, not as model input. These examples come from the output-dictionary analysis and are a separate selection from the videos. Human3.6M shows endpoint GELU beside its ground truth.</p>
+  </section>
+
+  <section id="videos" class="section video-section">
+    <div class="wrap"><div class="section-heading"><p class="eyebrow">Qualitative comparisons</p><h2>Structure across objects and motion.</h2><p>Original supplementary videos, with the comparison protocols preserved.</p></div>
+    <article class="video-block"><h3>Human3.6M · a continuous sequence</h3><p>Deep linear and endpoint GELU alongside SAM 3D Body, VGGT, and Depth Anything 3.</p><video controls muted loop playsinline preload="metadata" poster="assets/human-comparison.jpg" aria-label="Human3.6M seven-panel model comparison"><source src="assets/human-comparison.mp4" type="video/mp4">Your browser cannot play this video. <a href="assets/human-comparison.mp4">Download the video</a>.</video><p class="caption">250 frames at 25 fps, with no smoothing or interpolation. The same 12 limb joints are used for Procrustes display alignment and a shared viewport. Deep linear and endpoint GELU use known 2D joints. SAM uses RGB; VGGT uses predicted depth and camera with known 2D correspondences. Depth Anything 3 uses known 2D correspondences and published camera calibration. Dashed grey skeletons show ground truth. This clip is a visualization, not a new benchmark.</p><a class="text-link" href="assets/human-comparison.mp4" download>Download human comparison</a></article>
+    <article class="video-block"><h3>Bicycle, chair, and human · a full orbit</h3><p>A synchronized 360° view of the exact supplementary qualitative examples.</p><video controls muted loop playsinline preload="metadata" poster="assets/orbit-comparison.jpg" aria-label="360-degree bicycle chair and human model comparison"><source src="assets/orbit-comparison.mp4" type="video/mp4">Your browser cannot play this video. <a href="assets/orbit-comparison.mp4">Download the video</a>.</video><p class="caption">300 frames at 25 fps. Each row shares one display scale across methods; the predictions remain fixed throughout the orbit. The video preserves the supplementary figure’s selected instances, colors, scores, and grey ground-truth overlays. The displayed scores are normalized PA-MPJPE, not physical millimeters.</p><a class="text-link" href="assets/orbit-comparison.mp4" download>Download orbit comparison</a></article></div>
+  </section>
+
+  <section class="section prose findings"><p class="eyebrow">From the supplementary study</p><h2>Where do endpoint activations help?</h2><p>In the tested depth-and-width grids, Human3.6M selects a 16 × 64 deep linear model and an 8 × 256 endpoint GELU model. Endpoint GELU has lower selected error in 9 of 11 PASCAL3D+ categories.</p>
+    <table><caption>Human3.6M · selected depth and width</caption><thead><tr><th scope="col">Model</th><th scope="col">Hidden layers × width</th><th scope="col">Error ↓</th></tr></thead><tbody><tr><th scope="row" class="blue">Deep linear</th><td>16 × 64</td><td>39.616 ± 0.412</td></tr><tr><th scope="row" class="purple">Endpoint GELU</th><td>8 × 256</td><td>35.610 ± 1.288</td></tr></tbody></table>
+    <p class="caption">Mean ± sample standard deviation over five runs; normalized validation error. These are the best settings within the tested grids. PASCAL3D+ families use their own architecture grids and training budgets, with endpoint depths limited to four and eight. The interactive examples are individual saved predictions and do not estimate these means.</p>
+  </section>
+
+  <section id="code" class="release section"><div class="prose"><p class="eyebrow">Code release</p><h2>Coming soon.</h2><p>The research code and pretrained models will be released after the anonymous review period.</p><span class="release-note">Anonymous submission · Code is not yet public</span></div></section>
+</main>
+<footer class="wrap"><p>Lifting with Nothing · Anonymous submission</p><p>Layout inspired by <a href="https://2dlfm.github.io/" rel="noreferrer">2D-LFM</a>, <a href="https://3dlfm.github.io/" rel="noreferrer">3D-LFM</a>, and <a href="https://nerfies.github.io/" rel="noreferrer">Nerfies</a>.</p></footer>
+</body>
+</html>
