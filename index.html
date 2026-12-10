@@ -92,13 +92,15 @@
             </g>
             <!-- A 3D box: back corner (75,116); x to the front right, z to the front left, y up. Panes, then grid. -->
             <g id="box3d">
-              <path d="M75 116 129 134 129 46 75 28Z" fill="#f4f6f9" stroke="#d3d8df" stroke-width="1"/>
-              <path d="M75 116 21 134 21 46 75 28Z" fill="#f7f8fa" stroke="#d3d8df" stroke-width="1"/>
-              <path d="M75 116 129 134 75 152 21 134Z" fill="#eef1f5" stroke="#d3d8df" stroke-width="1"/>
-              <g stroke="#dde1e7" stroke-width=".9" fill="none">
-                <path d="M93 122 39 140M111 128 57 146M57 122 111 140M39 128 93 146"/>
-                <path d="M93 122V34M111 128V40M57 122V34M39 128V40"/>
-                <path d="M75 87 129 105M75 58 129 76M75 87 21 105M75 58 21 76"/>
+              <g id="box3d-grid">
+                <path d="M75 116 129 134 129 46 75 28Z" fill="#f4f6f9" stroke="#d3d8df" stroke-width="1"/>
+                <path d="M75 116 21 134 21 46 75 28Z" fill="#f7f8fa" stroke="#d3d8df" stroke-width="1"/>
+                <path d="M75 116 129 134 75 152 21 134Z" fill="#eef1f5" stroke="#d3d8df" stroke-width="1"/>
+                <g stroke="#dde1e7" stroke-width=".9" fill="none">
+                  <path d="M93 122 39 140M111 128 57 146M57 122 111 140M39 128 93 146"/>
+                  <path d="M93 122V34M111 128V40M57 122V34M39 128V40"/>
+                  <path d="M75 87 129 105M75 58 129 76M75 87 21 105M75 58 21 76"/>
+                </g>
               </g>
               <g font-size="10" fill="#8a93a2" font-style="italic"><text x="133" y="140">x</text><text x="9" y="140">z</text><text x="71" y="22">y</text></g>
             </g>
@@ -295,8 +297,9 @@
           <rect x="756" y="250" width="16" height="56" rx="4" fill="url(#slab2)"/>
           <path class="flow2" d="M792 278H812" marker-end="url(#arr2)"/>
           <rect x="816" y="240" width="120" height="76" rx="10" fill="#fff" stroke="#d3d8df"/>
-          <g stroke="#dde1e7" stroke-width=".9" fill="#eef1f5"><path d="M876 286 916 297 876 308 836 297Z" stroke="#d3d8df"/></g>
-          <g transform="translate(822 226) scale(.6) translate(45 0)"><use href="#fig" stroke="#7546a1"/><use href="#pts" fill="#7546a1" stroke="#fff" stroke-width="1.4"/></g>
+          <!-- the training row's 3D grid box, scaled to fit (no axis letters at this size) -->
+          <g transform="translate(824.75 228.6) scale(.55)"><use href="#box3d-grid"/></g>
+          <g transform="translate(824.75 228.6) scale(.55) translate(75 80) scale(.84 .9) rotate(-6) translate(-75 -82)"><use href="#fig" stroke="#7546a1"/><use href="#pts" fill="#7546a1" stroke="#fff" stroke-width="1.3"/></g>
           <text class="s2" x="914" y="283" text-anchor="middle">3D</text>
           <text class="m2" x="956" y="270" style="font-weight:650"><tspan data-fill="ep.h36m_params">87,859</tspan> parameters</text>
           <text class="s2" x="956" y="288">for Human3.6M (8 × 256);</text>
