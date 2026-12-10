@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Lifting with Nothing: exploring simple 2D-to-3D lifting through deep linear networks and endpoint activations. Qualitative videos and interactive reconstructions.">
+  <meta name="description" content="Lifting with Nothing: deep linear networks trained without 3D supervision recover 3D structure from 2D landmarks more accurately than SAM 3D, VGGT and Depth Anything 3, and two well-placed activations beat the nonlinear lifter PAUL with a fraction of its parameters.">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
   <meta property="og:title" content="Lifting with Nothing">
-  <meta property="og:description" content="Simple models. Surprising 3D structure. Explore qualitative videos and interactive reconstructions.">
+  <meta property="og:description" content="Deep linear networks, no 3D supervision, better 3D structure from 2D landmarks than billion-parameter reconstruction models.">
   <meta property="og:type" content="website">
-  <meta name="theme-color" content="#6b45b8">
+  <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <title>Lifting with Nothing</title>
@@ -17,59 +17,415 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<nav class="nav" aria-label="Main navigation"><a class="wordmark" href="#">Lifting with Nothing</a><div><a href="#overview">Overview</a><a href="#reconstructions">Explore 3D</a><a href="#videos">Videos</a></div></nav>
+<header class="nav">
+  <div class="wrap">
+    <a class="wordmark" href="#">Lifting with Nothing</a>
+    <nav aria-label="Sections"><a href="#method">Method</a><a href="#results">Results</a><a href="#explore">Explore</a><a href="#endpoint">Endpoint-activated network</a><a href="#videos">Videos</a></nav>
+  </div>
+</header>
+
 <main id="main">
-  <header class="hero wrap">
-    <p class="eyebrow">2D landmarks · 3D structure</p>
-    <h1>Lifting with <span>Nothing</span></h1>
-    <p class="subtitle">Rethinking the role of nonlinearity<br class="desktop"> in 2D-to-3D lifting.</p>
-    <p class="authors">Anonymous authors <span>·</span> Under review</p>
-    <div class="hero-links"><a class="pill primary" href="#reconstructions">Explore reconstructions</a><a class="pill" href="#videos">Watch comparisons</a><span class="pill disabled" aria-disabled="true">Code · Coming soon</span></div>
-    <figure class="teaser">
-      <video controls autoplay muted loop playsinline preload="metadata" poster="assets/orbit-comparison.jpg" aria-label="360-degree qualitative comparison of bicycle, chair and human reconstructions"><source src="assets/orbit-comparison.mp4" type="video/mp4">Your browser cannot play this video. <a href="assets/orbit-comparison.mp4">Download the comparison</a>.</video>
-      <figcaption>How much complexity does 2D-to-3D lifting need? Simple landmark-based models recover structure across objects and human poses. Rotate the saved predictions yourself below.</figcaption>
-    </figure>
-  </header>
-
-  <section id="overview" class="overview section">
-    <div class="prose"><p class="eyebrow">Overview</p><h2>Simple models, surprising structure.</h2>
-    <p>Lifting 2D landmarks into 3D is an ambiguous problem. We examine how much of a lifting model’s behavior comes from depth, width, and the placement of nonlinear activations.</p>
-    <p>Our comparisons study deep linear networks and MLPs with activations only at the endpoints of their hidden stack. A sequence of affine maps can be composed into a single affine map at inference. Endpoint activations retain a small nonlinear model while allowing the intervening affine maps to collapse.</p>
-    <p>The examples here show saved predictions on PASCAL3D+ and Human3.6M. All interactive shapes are actual model outputs; ground truth is used only for display alignment.</p></div>
-    <div class="method wrap" aria-label="Deep linear and endpoint model illustration">
-      <div class="method-row"><strong class="blue">Deep linear</strong><span class="node">2D landmarks</span><span class="connector">→</span><span class="chain">Affine · Affine · Affine</span><span class="connector">→</span><span class="node">3D landmarks</span></div>
-      <div class="method-row"><strong class="purple">Endpoint MLP</strong><span class="node">2D landmarks</span><span class="connector">→</span><span class="chain"><b>Activation</b> · Affine stack · <b>Activation</b></span><span class="connector">→</span><span class="node">3D landmarks</span></div>
-      <p>Compose consecutive affine maps for deployment; retain the endpoint activations.</p>
+  <div class="hero wrap">
+    <p class="venue">Anonymous submission · under review</p>
+    <h1>Lifting with Nothing</h1>
+    <p class="lede">A stack of linear layers, trained without a single 3D label, recovers the 3D shape of objects from 2D landmarks more accurately than SAM&nbsp;3D, VGGT and Depth&nbsp;Anything&nbsp;3.</p>
+    <p class="authors">Anonymous authors</p>
+    <div class="links">
+      <a class="btn dark" href="#explore">Explore the predictions</a>
+      <span class="btn" aria-disabled="true">Paper · after review</span>
+      <span class="btn" aria-disabled="true">Code · after review</span>
     </div>
-  </section>
+  </div>
 
-  <section id="reconstructions" class="section wrap">
-    <div class="section-heading"><p class="eyebrow">Interactive reconstructions</p><h2>A different view of the same prediction.</h2><p>Drag to rotate, scroll to zoom, and compare with the aligned ground truth.</p></div>
-    <div class="explorer">
-      <div class="toolbar"><label>Category<select id="category"><option value="bicycle">Bicycle</option><option value="chair">Chair</option><option value="h36m">Human3.6M</option></select></label><label>Held-out example<select id="example" aria-label="Held-out example"></select></label><div class="toggles"><label><input type="checkbox" id="ground-truth" checked> Ground truth</label><label><input type="checkbox" id="rotate"> Auto-rotate</label></div><button id="reset" type="button">Reset view</button></div>
-      <p id="viewer-status" role="status">Loading saved reconstructions…</p>
-      <div class="viewers">
-        <div class="view"><div class="view-title"><h3 id="left-title">Endpoint GELU</h3><span id="left-architecture"></span></div><canvas id="left-canvas" tabindex="0" aria-label="Endpoint prediction. Drag or use arrow keys to rotate; plus and minus to zoom; Home to reset.">An interactive 3D landmark reconstruction. Videos are available below.</canvas></div>
-        <div class="view"><div class="view-title"><h3 id="right-title">Deep linear</h3><span id="right-architecture"></span></div><canvas id="right-canvas" tabindex="0" aria-label="Comparison reconstruction. Drag or use arrow keys to rotate; plus and minus to zoom; Home to reset.">An interactive 3D landmark reconstruction. Videos are available below.</canvas></div>
+  <figure class="teaser">
+    <video autoplay muted loop playsinline preload="metadata" poster="assets/orbit-comparison.jpg" aria-label="Rotating comparison of a bicycle, a chair and a person reconstructed by deep linear, the endpoint-activated network, SAM 3D, VGGT and Depth Anything 3">
+      <source src="assets/orbit-comparison.mp4" type="video/mp4">
+    </video>
+    <figcaption>Deep linear and the endpoint-activated network receive only the yellow 2D points. SAM&nbsp;3D, VGGT and Depth&nbsp;Anything&nbsp;3 receive the photo as well. Every prediction is aligned to the ground truth (dashed grey) and scored with PA-MPJPE; lower is better.</figcaption>
+  </figure>
+
+  <div class="wrap stats" aria-label="Key numbers">
+    <div class="stat">
+      <p class="label">3D labels used in training</p>
+      <p class="value ours">0</p>
+      <p>The only loss is how well the predicted 3D landmarks reproject onto the input 2D landmarks.</p>
+    </div>
+    <div class="stat">
+      <p class="label">Lower error than SAM 3D Objects</p>
+      <p class="value ours num"><span data-fill="pascal.ratio_sam">–</span>×</p>
+      <p>Deep linear on PASCAL3D+, mean of <span data-fill="pascal.categories">11</span> categories over the <span data-fill="pascal.n_all" class="num">–</span> images where every method predicts every landmark.</p>
+    </div>
+    <div class="stat">
+      <p class="label">Parameters in the deployed Human3.6M model</p>
+      <p class="value ours num"><span data-fill="h36m.params">1,785</span></p>
+      <p>A deep linear network with 16 hidden layers multiplies out to one 51&nbsp;×&nbsp;34 matrix plus a bias. SAM&nbsp;3D Body has 1.3&nbsp;billion parameters.</p>
+    </div>
+    <div class="stat">
+      <p class="label">Of PAUL’s parameters</p>
+      <p class="value ep num"><span data-fill="ep.h36m_share">–</span></p>
+      <p>Two GELUs, one at each end of the stack, beat the nonlinear lifter PAUL in <span data-fill="ep.paul_wins_text">all 11</span> PASCAL3D+ categories and on Human3.6M, with <span data-fill="ep.h36m_params" class="num">–</span> deployed parameters to PAUL’s <span data-fill="paul.h36m_params" class="num">–</span>.</p>
+    </div>
+  </div>
+
+  <section id="method">
+    <div class="wrap">
+      <div class="head">
+        <p class="kicker">Method</p>
+        <h2>Linear layers, trained on 2D alone</h2>
       </div>
-      <div class="viewer-footer"><div class="legend"><span><i class="purple-dot"></i>Endpoint GELU</span><span><i class="blue-dot"></i>Deep linear</span><span><i class="grey-line"></i>Ground truth</span></div><span>Views stay synchronized</span></div>
+      <div class="prose" style="max-width:780px">
+        <p>The input is a set of 2D landmarks: the joints of a person, or the wheel hubs and seat of a bicycle. We centre them, scale them to unit norm and pass them through <em>L</em> linear layers of width <em>w</em>. There are no activation functions, so the network can only represent a linear map. Depth adds no expressive power, but it changes which map training finds: deep linear networks are biased toward low-rank maps, and the 3D shapes of a category vary along only a few directions. That is the inductive bias lifting needs, and it is all this model has.</p>
+        <p>Training never sees a 3D label. For each prediction we fit an orthographic camera by least squares, project the predicted 3D landmarks back into the image and penalise the distance to the input. Ground-truth 3D is used only to evaluate models and to choose checkpoints and architectures.</p>
+      </div>
+
+      <div class="diagram" role="img" aria-label="Diagram. Training: 2D landmarks are normalised and passed through L linear layers with no activations to give 3D landmarks; a fitted camera reprojects them to 2D and the loss compares this with the input. 3D ground truth is not used. Deployment: the layers multiply into one affine map from 2D to 3D, 1,785 parameters for Human3.6M.">
+        <svg viewBox="0 0 1100 440" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#8a93a2"/></marker>
+            <marker id="arr-loss" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#e0475b"/></marker>
+            <linearGradient id="slab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d8bff"/><stop offset="1" stop-color="#0057d6"/></linearGradient>
+            <g id="fig">
+              <path d="M75 82 65 84 63 108 62 132M75 82 85 84 88 108 90 132M75 82 75 66 75 50 75 42 75 32M75 50 88 52 98 68 104 82M75 50 62 52 54 68 50 84" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <g id="pts">
+              <circle cx="75" cy="82" r="3.3"/><circle cx="65" cy="84" r="3.3"/><circle cx="63" cy="108" r="3.3"/><circle cx="62" cy="132" r="3.3"/><circle cx="85" cy="84" r="3.3"/><circle cx="88" cy="108" r="3.3"/><circle cx="90" cy="132" r="3.3"/><circle cx="75" cy="66" r="3.3"/><circle cx="75" cy="50" r="3.3"/><circle cx="75" cy="42" r="3.3"/><circle cx="75" cy="32" r="3.3"/><circle cx="88" cy="52" r="3.3"/><circle cx="98" cy="68" r="3.3"/><circle cx="104" cy="82" r="3.3"/><circle cx="62" cy="52" r="3.3"/><circle cx="54" cy="68" r="3.3"/><circle cx="50" cy="84" r="3.3"/>
+            </g>
+            <!-- A 3D box: back corner (75,116); x to the front right, z to the front left, y up. Panes, then grid. -->
+            <g id="box3d">
+              <path d="M75 116 129 134 129 46 75 28Z" fill="#f4f6f9" stroke="#d3d8df" stroke-width="1"/>
+              <path d="M75 116 21 134 21 46 75 28Z" fill="#f7f8fa" stroke="#d3d8df" stroke-width="1"/>
+              <path d="M75 116 129 134 75 152 21 134Z" fill="#eef1f5" stroke="#d3d8df" stroke-width="1"/>
+              <g stroke="#dde1e7" stroke-width=".9" fill="none">
+                <path d="M93 122 39 140M111 128 57 146M57 122 111 140M39 128 93 146"/>
+                <path d="M93 122V34M111 128V40M57 122V34M39 128V40"/>
+                <path d="M75 87 129 105M75 58 129 76M75 87 21 105M75 58 21 76"/>
+              </g>
+              <g font-size="10" fill="#8a93a2" font-style="italic"><text x="133" y="140">x</text><text x="9" y="140">z</text><text x="71" y="22">y</text></g>
+            </g>
+          </defs>
+          <style>
+            .t{font-size:14px;font-weight:650;fill:#161b26}
+            .s{font-size:12.5px;fill:#5d6676}
+            .m{font-size:13px;fill:#3a4252}
+            .row{font-size:11px;font-weight:700;letter-spacing:.12em;fill:#8a93a2}
+            .card{fill:#fff;stroke:#d3d8df}
+            .soft{fill:#f5f6f8;stroke:#e3e6eb}
+            .flow{stroke:#8a93a2;stroke-width:1.6;fill:none}
+          </style>
+
+          <text class="row" x="20" y="22">TRAINING</text>
+          <!-- input -->
+          <text class="t" x="95" y="50" text-anchor="middle">2D landmarks</text>
+          <rect class="card" x="20" y="60" width="150" height="150" rx="10"/>
+          <use href="#fig" x="20" y="60" stroke="#24313d"/>
+          <use href="#pts" x="20" y="60" fill="#ffd43b" stroke="#24313d" stroke-width="1.2"/>
+          <text class="s" x="95" y="230" text-anchor="middle">J × 2, from any detector</text>
+          <path class="flow" d="M172 135H198" marker-end="url(#arr)"/>
+          <!-- normalise -->
+          <rect class="soft" x="202" y="108" width="98" height="54" rx="8"/>
+          <text class="m" x="251" y="131" text-anchor="middle">centre,</text>
+          <text class="m" x="251" y="148" text-anchor="middle">unit norm</text>
+          <path class="flow" d="M302 135H328" marker-end="url(#arr)"/>
+          <!-- network -->
+          <text class="t" x="482" y="50" text-anchor="middle">Deep linear network</text>
+          <rect x="332" y="60" width="300" height="150" rx="12" fill="#f2f7ff" stroke="#cfe0ff"/>
+          <g fill="url(#slab)">
+            <rect x="352" y="80" width="16" height="104" rx="4"/><rect x="384" y="80" width="16" height="104" rx="4"/><rect x="416" y="80" width="16" height="104" rx="4"/><rect x="448" y="80" width="16" height="104" rx="4"/>
+            <rect x="500" y="80" width="16" height="104" rx="4"/><rect x="532" y="80" width="16" height="104" rx="4"/><rect x="564" y="80" width="16" height="104" rx="4"/><rect x="596" y="80" width="16" height="104" rx="4"/>
+          </g>
+          <g stroke="#9cc2ff" stroke-width="1.4"><path d="M368 132h16M400 132h16M432 132h16M516 132h16M548 132h16M580 132h16"/></g>
+          <text x="482" y="138" text-anchor="middle" font-size="20" fill="#5d8fdc">⋯</text>
+          <text class="s" x="360" y="201" text-anchor="middle">W₁</text><text class="s" x="392" y="201" text-anchor="middle">W₂</text><text class="s" x="604" y="201" text-anchor="middle">W<tspan font-size="9" dy="3">L</tspan></text>
+          <text class="s" x="482" y="230" text-anchor="middle">L layers of width w, no activations</text>
+          <path class="flow" d="M634 135H660" marker-end="url(#arr)"/>
+          <!-- output, inside a 3D box -->
+          <text class="t" x="739" y="50" text-anchor="middle">3D landmarks</text>
+          <rect class="card" x="664" y="60" width="150" height="150" rx="10"/>
+          <use href="#box3d" x="664" y="58"/>
+          <g transform="translate(664 58) translate(75 84) scale(.84 .9) rotate(-6) translate(-75 -82)">
+            <use href="#fig" stroke="#006bff"/><use href="#pts" fill="#006bff" stroke="#fff" stroke-width="1.2"/>
+          </g>
+          <text class="s" x="739" y="230" text-anchor="middle">J × 3</text>
+          <path class="flow" d="M816 135H842" marker-end="url(#arr)"/>
+          <!-- camera -->
+          <text class="t" x="912" y="50" text-anchor="middle">Reproject</text>
+          <rect class="soft" x="846" y="78" width="132" height="114" rx="10"/>
+          <g transform="translate(893 94)" fill="none" stroke="#3a4252" stroke-width="1.6"><rect x="0" y="6" width="30" height="20" rx="3"/><path d="M8 6l3-5h8l3 5"/><circle cx="15" cy="16" r="5.5"/></g>
+          <text class="m" x="912" y="146" text-anchor="middle">fit orthographic</text>
+          <text class="m" x="912" y="163" text-anchor="middle">camera, project</text>
+          <text class="m" x="912" y="180" text-anchor="middle">to 2D</text>
+          <!-- no 3D -->
+          <rect x="992" y="78" width="98" height="114" rx="10" fill="#fff" stroke="#c2c8d1" stroke-dasharray="4 4"/>
+          <g transform="translate(1025 90)" fill="none" stroke="#a6aeba" stroke-width="1.5"><path d="M16 0 32 8v18L16 34 0 26V8z"/><path d="M0 8l16 8 16-8M16 16v18"/></g>
+          <path d="M1019 130 1063 88" stroke="#e0475b" stroke-width="2" stroke-linecap="round"/>
+          <text class="s" x="1041" y="152" text-anchor="middle">3D labels</text>
+          <text x="1041" y="171" text-anchor="middle" font-size="12.5" font-weight="650" fill="#c8243b">not used</text>
+          <!-- loss -->
+          <path d="M912 194V286H730" fill="none" stroke="#e0475b" stroke-width="1.6" marker-end="url(#arr-loss)"/>
+          <path d="M95 212V286H404" fill="none" stroke="#e0475b" stroke-width="1.6" marker-end="url(#arr-loss)"/>
+          <rect x="408" y="266" width="318" height="40" rx="20" fill="#fff4f5" stroke="#f3b6bf"/>
+          <text x="567" y="291" text-anchor="middle" font-size="14" fill="#161b26"><tspan font-weight="650">Loss</tspan>  ‖ reprojected − input ‖²  in 2D</text>
+
+          <text class="row" x="20" y="336">DEPLOYMENT</text>
+          <rect class="card" x="20" y="350" width="150" height="76" rx="10"/>
+          <g transform="translate(20 335) scale(.62) translate(45 0)"><use href="#fig" stroke="#24313d"/><use href="#pts" fill="#ffd43b" stroke="#24313d" stroke-width="1.4"/></g>
+          <text class="s" x="128" y="393" text-anchor="middle">2D</text>
+          <path class="flow" d="M172 388H198" marker-end="url(#arr)"/>
+          <rect class="soft" x="202" y="362" width="98" height="52" rx="8"/>
+          <text class="m" x="251" y="384" text-anchor="middle">centre,</text>
+          <text class="m" x="251" y="401" text-anchor="middle">unit norm</text>
+          <path class="flow" d="M302 388H328" marker-end="url(#arr)"/>
+          <rect x="332" y="350" width="300" height="76" rx="12" fill="#f2f7ff" stroke="#cfe0ff"/>
+          <g fill="#006bff" opacity=".18"><rect x="350" y="364" width="8" height="48" rx="3"/><rect x="362" y="364" width="8" height="48" rx="3"/><rect x="374" y="364" width="8" height="48" rx="3"/></g>
+          <path d="M388 388h18" stroke="#8a93a2" stroke-width="1.4" marker-end="url(#arr)"/>
+          <g transform="translate(414 362)">
+            <rect width="62" height="52" rx="5" fill="url(#slab)"/>
+            <path d="M0 13h62M0 26h62M0 39h62M15.5 0v52M31 0v52M46.5 0v52" stroke="#fff" stroke-opacity=".35"/>
+          </g>
+          <text x="490" y="384" font-size="14" font-weight="650" fill="#161b26">A = W<tspan font-size="10" dy="3">L</tspan><tspan dy="-3"> ⋯ W₁</tspan></text>
+          <text class="s" x="490" y="403">one affine map, 3J × 2J</text>
+          <path class="flow" d="M634 388H660" marker-end="url(#arr)"/>
+          <rect class="card" x="664" y="350" width="150" height="76" rx="10"/>
+          <g stroke="#dde1e7" stroke-width=".9" fill="#eef1f5"><path d="M739 396 783 408 739 420 695 408Z" stroke="#d3d8df"/><path d="M761 402 717 414M717 402 761 414" fill="none"/></g>
+          <g transform="translate(664 335) scale(.62) translate(45 0)"><use href="#fig" stroke="#006bff"/><use href="#pts" fill="#006bff" stroke="#fff" stroke-width="1.4"/></g>
+          <text class="s" x="772" y="393" text-anchor="middle">3D</text>
+          <text class="m" x="846" y="378" style="font-weight:650">1,785 parameters for Human3.6M</text>
+          <text class="s" x="846" y="398">at most 900 for one</text><text class="s" x="846" y="414">PASCAL3D+ category</text>
+        </svg>
+      </div>
+
+      <div class="diagram-notes">
+        <div><h3>No 3D supervision</h3><p>The loss compares the reprojected prediction with the input landmarks. The camera is solved in closed form for every example, so there is nothing else to learn.</p></div>
+        <div><h3>No activations</h3><p>Every layer is linear. Depth changes which linear map training finds, not which maps the network can represent.</p></div>
+        <div><h3>One matrix at deployment</h3><p>Consecutive linear layers multiply out, so the trained network runs as a single affine map. The explorer below runs it in your browser.</p></div>
+      </div>
+
+      <div class="subhead">
+        <h3>The endpoint-activated network: one GELU at each end</h3>
+        <p>When a little nonlinearity helps, it helps most at the ends of the network. The endpoint-activated network adds a GELU after the first hidden layer and another after the last; every layer between them stays linear. It is trained with the same 2D reprojection loss, still without 3D labels, and its linear middle still multiplies out to one matrix at deployment.</p>
+      </div>
+      <div class="diagram" role="img" aria-label="Diagram of the endpoint-activated network. Training: the first linear layer is followed by a GELU, then several linear layers with no activations, then a second GELU and a linear coordinate head, giving 3D landmarks, trained with the same 2D reprojection loss. Deployment: the linear middle collapses into one matrix M, so the model runs as first layer, GELU, M, GELU, head.">
+        <svg viewBox="0 0 1100 340" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <marker id="arr2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#8a93a2"/></marker>
+            <linearGradient id="slab2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d8bff"/><stop offset="1" stop-color="#0057d6"/></linearGradient>
+            <g id="gelu-node">
+              <circle r="19" fill="#7546a1"/>
+              <path d="M-11 4C-6 4-3 4 0 1S6-9 11-11" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+            </g>
+          </defs>
+          <style>
+            .t2{font-size:14px;font-weight:650;fill:#161b26}
+            .s2{font-size:12.5px;fill:#5d6676}
+            .m2{font-size:13px;fill:#3a4252}
+            .p2{font-size:12.5px;font-weight:650;fill:#7546a1}
+            .row2{font-size:11px;font-weight:700;letter-spacing:.12em;fill:#8a93a2}
+            .flow2{stroke:#8a93a2;stroke-width:1.6;fill:none}
+          </style>
+
+          <text class="row2" x="20" y="22">TRAINING</text>
+          <!-- input -->
+          <text class="t2" x="80" y="50" text-anchor="middle">2D landmarks</text>
+          <rect x="20" y="60" width="120" height="120" rx="10" fill="#fff" stroke="#d3d8df"/>
+          <g transform="translate(20 52) scale(.8) translate(0 8)"><use href="#fig" stroke="#24313d"/><use href="#pts" fill="#ffd43b" stroke="#24313d" stroke-width="1.4"/></g>
+          <path class="flow2" d="M142 120H162" marker-end="url(#arr2)"/>
+          <rect x="166" y="96" width="82" height="48" rx="8" fill="#f5f6f8" stroke="#e3e6eb"/>
+          <text class="m2" x="207" y="116" text-anchor="middle">centre,</text>
+          <text class="m2" x="207" y="132" text-anchor="middle">unit norm</text>
+          <path class="flow2" d="M250 120H270" marker-end="url(#arr2)"/>
+          <!-- network -->
+          <text class="t2" x="532" y="50" text-anchor="middle">Endpoint-activated network</text>
+          <rect x="274" y="60" width="516" height="120" rx="12" fill="#faf7fd" stroke="#e2d6ef"/>
+          <rect x="292" y="76" width="16" height="88" rx="4" fill="url(#slab2)"/>
+          <text class="s2" x="300" y="174" text-anchor="middle" font-size="11">W₁</text>
+          <path d="M310 120H326" stroke="#9cc2ff" stroke-width="1.4"/>
+          <use href="#gelu-node" x="346" y="120"/>
+          <text class="p2" x="346" y="160" text-anchor="middle">GELU</text>
+          <path d="M366 120H384" stroke="#9cc2ff" stroke-width="1.4"/>
+          <!-- linear middle -->
+          <rect x="386" y="70" width="292" height="100" rx="10" fill="#f2f7ff" stroke="#cfe0ff"/>
+          <g fill="url(#slab2)">
+            <rect x="402" y="80" width="14" height="66" rx="4"/><rect x="428" y="80" width="14" height="66" rx="4"/><rect x="454" y="80" width="14" height="66" rx="4"/>
+            <rect x="596" y="80" width="14" height="66" rx="4"/><rect x="622" y="80" width="14" height="66" rx="4"/><rect x="648" y="80" width="14" height="66" rx="4"/>
+          </g>
+          <g stroke="#9cc2ff" stroke-width="1.4"><path d="M416 113h12M442 113h12M610 113h12M636 113h12"/></g>
+          <text x="532" y="119" text-anchor="middle" font-size="20" fill="#5d8fdc">⋯</text>
+          <text class="s2" x="532" y="162" text-anchor="middle">W₂ ⋯ W<tspan font-size="9" dy="3">L</tspan><tspan dy="-3">: linear, no activations</tspan></text>
+          <path d="M680 120H698" stroke="#9cc2ff" stroke-width="1.4"/>
+          <use href="#gelu-node" x="718" y="120"/>
+          <text class="p2" x="718" y="160" text-anchor="middle">GELU</text>
+          <path d="M738 120H754" stroke="#9cc2ff" stroke-width="1.4"/>
+          <rect x="756" y="76" width="16" height="88" rx="4" fill="url(#slab2)"/>
+          <text class="s2" x="764" y="174" text-anchor="middle" font-size="11">head</text>
+          <path class="flow2" d="M792 120H812" marker-end="url(#arr2)"/>
+          <!-- output -->
+          <text class="t2" x="876" y="50" text-anchor="middle">3D landmarks</text>
+          <rect x="816" y="60" width="120" height="120" rx="10" fill="#fff" stroke="#d3d8df"/>
+          <g transform="translate(816 54) scale(.8) translate(0 4)"><use href="#box3d"/></g>
+          <g transform="translate(816 54) scale(.8) translate(75 84) scale(.84 .9) rotate(-6) translate(-75 -82)"><use href="#fig" stroke="#7546a1"/><use href="#pts" fill="#7546a1" stroke="#fff" stroke-width="1.3"/></g>
+          <text class="m2" x="956" y="104">same 2D</text>
+          <text class="m2" x="956" y="121">reprojection loss,</text>
+          <text class="m2" x="956" y="138" style="font-weight:650;fill:#c8243b">no 3D labels</text>
+
+          <text class="row2" x="20" y="226">DEPLOYMENT</text>
+          <rect x="20" y="240" width="120" height="76" rx="10" fill="#fff" stroke="#d3d8df"/>
+          <g transform="translate(26 226) scale(.6) translate(45 0)"><use href="#fig" stroke="#24313d"/><use href="#pts" fill="#ffd43b" stroke="#24313d" stroke-width="1.4"/></g>
+          <text class="s2" x="118" y="283" text-anchor="middle">2D</text>
+          <path class="flow2" d="M142 278H162" marker-end="url(#arr2)"/>
+          <rect x="166" y="254" width="82" height="48" rx="8" fill="#f5f6f8" stroke="#e3e6eb"/>
+          <text class="m2" x="207" y="274" text-anchor="middle">centre,</text>
+          <text class="m2" x="207" y="290" text-anchor="middle">unit norm</text>
+          <path class="flow2" d="M250 278H270" marker-end="url(#arr2)"/>
+          <rect x="274" y="240" width="516" height="76" rx="12" fill="#faf7fd" stroke="#e2d6ef"/>
+          <rect x="292" y="250" width="16" height="56" rx="4" fill="url(#slab2)"/>
+          <path d="M310 278H326" stroke="#9cc2ff" stroke-width="1.4"/>
+          <use href="#gelu-node" x="346" y="278"/>
+          <path d="M366 278H384" stroke="#9cc2ff" stroke-width="1.4"/>
+          <!-- linear core, centred under the training row's linear middle (x 386-678, centre 532) -->
+          <rect x="386" y="248" width="292" height="60" rx="10" fill="#f2f7ff" stroke="#cfe0ff"/>
+          <g transform="translate(453 256)">
+            <rect width="44" height="44" rx="5" fill="url(#slab2)"/>
+            <path d="M0 11h44M0 22h44M0 33h44M11 0v44M22 0v44M33 0v44" stroke="#fff" stroke-opacity=".35"/>
+          </g>
+          <text x="509" y="274" font-size="14" font-weight="650" fill="#161b26">M = W<tspan font-size="10" dy="3">L</tspan><tspan dy="-3"> ⋯ W₂</tspan></text>
+          <text class="s2" x="509" y="293">one w × w matrix</text>
+          <path d="M680 278H698" stroke="#9cc2ff" stroke-width="1.4"/>
+          <use href="#gelu-node" x="718" y="278"/>
+          <path d="M738 278H754" stroke="#9cc2ff" stroke-width="1.4"/>
+          <rect x="756" y="250" width="16" height="56" rx="4" fill="url(#slab2)"/>
+          <path class="flow2" d="M792 278H812" marker-end="url(#arr2)"/>
+          <rect x="816" y="240" width="120" height="76" rx="10" fill="#fff" stroke="#d3d8df"/>
+          <g stroke="#dde1e7" stroke-width=".9" fill="#eef1f5"><path d="M876 286 916 297 876 308 836 297Z" stroke="#d3d8df"/></g>
+          <g transform="translate(822 226) scale(.6) translate(45 0)"><use href="#fig" stroke="#7546a1"/><use href="#pts" fill="#7546a1" stroke="#fff" stroke-width="1.4"/></g>
+          <text class="s2" x="914" y="283" text-anchor="middle">3D</text>
+          <text class="m2" x="956" y="270" style="font-weight:650"><tspan data-fill="ep.h36m_params">87,859</tspan> parameters</text>
+          <text class="s2" x="956" y="288">for Human3.6M (8 × 256);</text>
+          <text class="s2" x="956" y="305">PAUL has <tspan data-fill="paul.h36m_params">1,417,811</tspan></text>
+        </svg>
+      </div>
     </div>
-    <p class="caption">Six shared held-out examples per category, selected by cached row order without using prediction errors. Predictions are fixed; only the viewing angle changes. Saved similarity alignment uses ground truth for display, not as model input. These examples come from the output-dictionary analysis and are a separate selection from the videos. Human3.6M shows endpoint GELU beside its ground truth.</p>
   </section>
 
-  <section id="videos" class="section video-section">
-    <div class="wrap"><div class="section-heading"><p class="eyebrow">Qualitative comparisons</p><h2>Structure across objects and motion.</h2><p>Original supplementary videos, with the comparison protocols preserved.</p></div>
-    <article class="video-block"><h3>Human3.6M · a continuous sequence</h3><p>Deep linear and endpoint GELU alongside SAM 3D Body, VGGT, and Depth Anything 3.</p><video controls muted loop playsinline preload="metadata" poster="assets/human-comparison.jpg" aria-label="Human3.6M seven-panel model comparison"><source src="assets/human-comparison.mp4" type="video/mp4">Your browser cannot play this video. <a href="assets/human-comparison.mp4">Download the video</a>.</video><p class="caption">250 frames at 25 fps, with no smoothing or interpolation. The same 12 limb joints are used for Procrustes display alignment and a shared viewport. Deep linear and endpoint GELU use known 2D joints. SAM uses RGB; VGGT uses predicted depth and camera with known 2D correspondences. Depth Anything 3 uses known 2D correspondences and published camera calibration. Dashed grey skeletons show ground truth. This clip is a visualization, not a new benchmark.</p><a class="text-link" href="assets/human-comparison.mp4" download>Download human comparison</a></article>
-    <article class="video-block"><h3>Bicycle, chair, and human · a full orbit</h3><p>A synchronized 360° view of the exact supplementary qualitative examples.</p><video controls muted loop playsinline preload="metadata" poster="assets/orbit-comparison.jpg" aria-label="360-degree bicycle chair and human model comparison"><source src="assets/orbit-comparison.mp4" type="video/mp4">Your browser cannot play this video. <a href="assets/orbit-comparison.mp4">Download the video</a>.</video><p class="caption">300 frames at 25 fps. Each row shares one display scale across methods; the predictions remain fixed throughout the orbit. The video preserves the supplementary figure’s selected instances, colors, scores, and grey ground-truth overlays. The displayed scores are normalized PA-MPJPE, not physical millimeters.</p><a class="text-link" href="assets/orbit-comparison.mp4" download>Download orbit comparison</a></article></div>
+  <section id="results" class="tint">
+    <div class="wrap">
+      <div class="head">
+        <p class="kicker">Results</p>
+        <h2>More accurate 3D structure than RGB reconstruction models</h2>
+        <p>We compare against the released SAM&nbsp;3D, VGGT and Depth&nbsp;Anything&nbsp;3 checkpoints. They get strictly more information than our models: the photo, plus the same 2D landmark locations, at which we read off their 3D prediction. Landmark detection errors are therefore excluded for every method. All predictions are aligned to the ground truth with a similarity transform before scoring.</p>
+      </div>
+
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="Scored landmarks">
+          <button type="button" data-protocol="all" aria-pressed="true">All landmarks</button>
+          <button type="button" data-protocol="visible" aria-pressed="false">Visible landmarks only</button>
+        </div>
+        <div class="legend" aria-hidden="true"></div>
+      </div>
+      <div class="chart-card">
+        <div id="results-chart" aria-describedby="results-note"></div>
+        <div class="tooltip" id="results-tip" role="tooltip"></div>
+      </div>
+      <details class="table-view">
+        <summary>Show as a table</summary>
+        <div class="table-wrap" id="results-table"></div>
+      </details>
+      <p class="note" id="results-note">PA-MPJPE, lower is better. PASCAL3D+ rows score one trained model per method and category on the held-out images where every method returns every scored landmark, so they differ slightly from the full-validation means in the PAUL comparison below. <span data-fill="ep.seed_note"></span> “Visible landmarks only” drops the landmarks annotated as occluded, which the photo models cannot see. Human3.6M follows the paper’s protocol and scores all 17 joints: deep linear (<span data-fill="dl.h36m" class="num">–</span>) and the endpoint-activated network (<span data-fill="ep.h36m" class="num">–</span>) are means over five training runs, and VGGT and Depth&nbsp;Anything&nbsp;3 are scored over <span data-fill="h36m.frames" class="num">–</span> frames, with Depth&nbsp;Anything&nbsp;3 also given the camera calibration. SAM&nbsp;3D Body* predicts only 12 of the 17 joints, so it is scored on those 12.</p>
+
+      <div class="table-wrap compare">
+        <table>
+          <thead><tr><th scope="col">Method</th><th scope="col">Input at test time</th><th scope="col">Trained with 3D data</th><th scope="col">Parameters at inference</th></tr></thead>
+          <tbody>
+            <tr><td><span class="sw" style="background:var(--ours)"></span>Deep linear (ours)</td><td>2D landmarks</td><td>No</td><td class="num">≤ 1,785</td></tr>
+            <tr><td><span class="sw" style="background:var(--ep)"></span>Endpoint-activated network (ours)</td><td>2D landmarks</td><td>No</td><td class="num">≤ <span data-fill="ep.max_params">–</span></td></tr>
+            <tr><td><span class="sw" style="background:var(--sam)"></span>SAM 3D Objects</td><td>Photo plus a box around the landmarks (PASCAL3D+)</td><td>Yes</td><td class="num">not measured</td></tr>
+            <tr><td><span class="sw" style="background:var(--sam)"></span>SAM 3D Body*</td><td>Photo (Human3.6M); predicts 12 of the 17 joints</td><td>Yes</td><td class="num">1.29 B</td></tr>
+            <tr><td><span class="sw" style="background:var(--vggt)"></span>VGGT</td><td>Photo; predicted depth and camera read at the 2D landmarks</td><td>Yes</td><td class="num">1.26 B</td></tr>
+            <tr><td><span class="sw" style="background:var(--da3)"></span>Depth Anything 3</td><td>Photo; predicted depth read at the 2D landmarks</td><td>Yes</td><td class="num">1.69 B</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </section>
 
-  <section class="section prose findings"><p class="eyebrow">From the supplementary study</p><h2>Where do endpoint activations help?</h2><p>In the tested depth-and-width grids, Human3.6M selects a 16 × 64 deep linear model and an 8 × 256 endpoint GELU model. Endpoint GELU has lower selected error in 9 of 11 PASCAL3D+ categories.</p>
-    <table><caption>Human3.6M · selected depth and width</caption><thead><tr><th scope="col">Model</th><th scope="col">Hidden layers × width</th><th scope="col">Error ↓</th></tr></thead><tbody><tr><th scope="row" class="blue">Deep linear</th><td>16 × 64</td><td>39.616 ± 0.412</td></tr><tr><th scope="row" class="purple">Endpoint GELU</th><td>8 × 256</td><td>35.610 ± 1.288</td></tr></tbody></table>
-    <p class="caption">Mean ± sample standard deviation over five runs; normalized validation error. These are the best settings within the tested grids. PASCAL3D+ families use their own architecture grids and training budgets, with endpoint depths limited to four and eight. The interactive examples are individual saved predictions and do not estimate these means.</p>
+  <section id="explore">
+    <div class="wrap">
+      <div class="head">
+        <p class="kicker">Interactive</p>
+        <h2>Explore the predictions</h2>
+        <p>Drag any 3D view to rotate all five together. Dashed grey is the ground truth. The photo is there for context: our two models only receive the yellow points. Switch on <b>Edit 2D input</b> and drag a point: deep linear and the endpoint-activated network both re-run in this page as you move it, deep linear as one matrix and the endpoint-activated network as three matrices and two GELUs.</p>
+      </div>
+
+      <div class="explorer" id="explorer">
+        <div class="ex-top">
+          <div class="chips" id="categories" role="group" aria-label="Category"></div>
+        </div>
+        <div class="ex-bar">
+          <span id="example-controls"></span>
+          <span class="grow"></span>
+          <label><input type="checkbox" id="opt-gt" checked> Ground truth</label>
+          <label><input type="checkbox" id="opt-rotate"> Auto-rotate</label>
+          <button type="button" class="icon-btn" id="opt-edit" aria-pressed="false">Edit 2D input</button>
+          <button type="button" class="icon-btn" id="opt-reset">Reset</button>
+        </div>
+        <div class="ex-body">
+          <div class="input-pane">
+            <div class="pane-title"><h3>Input</h3><span id="input-meta"></span></div>
+            <div class="photo" id="photo">
+              <img id="photo-img" alt="">
+              <svg id="photo-svg" aria-label="2D landmarks"></svg>
+              <div class="placeholder" id="photo-empty" hidden>2D landmarks only</div>
+            </div>
+            <p class="caption" id="input-caption"></p>
+          </div>
+          <div class="views" id="views"></div>
+        </div>
+        <div class="ex-foot">
+          <div class="legend"><span><span class="ghost-key"></span>Ground truth</span><span><i style="background:var(--mark);box-shadow:0 0 0 1.5px #24313d inset"></i>Visible landmark</span><span><i style="background:#fff;box-shadow:0 0 0 1.5px #24313d inset"></i>Occluded landmark</span></div>
+          <span id="status" role="status">Loading predictions…</span>
+        </div>
+      </div>
+      <p class="note">The number on each view is that example’s PA-MPJPE. PASCAL3D+ examples are held-out images where every method returns every landmark and the annotated landmarks agree with the photo. We show the ones closest to deep linear’s median error, except for chairs, where we picked ordinary four-legged chairs from the same pool by looking at the photos alone; no example was chosen by any method’s error. Human3.6M is a continuous 10-second clip of subject 9.</p>
+    </div>
   </section>
 
-  <section id="code" class="release section"><div class="prose"><p class="eyebrow">Code release</p><h2>Coming soon.</h2><p>The research code and pretrained models will be released after the anonymous review period.</p><span class="release-note">Anonymous submission · Code is not yet public</span></div></section>
+  <section id="endpoint" class="tint">
+    <div class="wrap">
+      <div class="head">
+        <p class="kicker">Endpoint-activated network</p>
+        <h2>Two GELUs beat PAUL with a fraction of its parameters</h2>
+        <p>PAUL is a nonlinear lifter: a ReLU encoder and decoder with over a million parameters. Knowing what the lifting map needs, mostly linear and low rank with a little nonlinearity at the input and the output, lets a much smaller network do better. The endpoint-activated network has a lower error than PAUL in <span data-fill="ep.paul_wins_text">all 11</span> PASCAL3D+ categories (mean <span data-fill="ep.pascal_mean" class="num">–</span> against <span data-fill="paul.pascal_mean" class="num">–</span>) and on Human3.6M (<span data-fill="ep.h36m" class="num">–</span> against <span data-fill="paul.h36m" class="num">–</span>).<span data-fill="ep.paul_exception"></span> It deploys with <span data-fill="ep.h36m_share">–</span> of PAUL’s parameters on Human3.6M and <span data-fill="ep.pascal_share">–</span> on average across PASCAL3D+ categories. <span data-fill="ep.dl_sentence">It also has a lower error than deep linear in every category and on Human3.6M.</span></p>
+      </div>
+      <div class="table-wrap">
+        <table class="endpoint-table" id="endpoint-table"></table>
+      </div>
+      <p class="note">PA-MPJPE. Our models come from our main results workbook and PAUL from the tuning runs in our supplement; each cell is the mean ± standard deviation over training runs (<span data-fill="ep.runs_note">three per cell</span>). The endpoint-activated network’s depth and width are chosen per category by the lowest mean; deep linear is <span data-fill="dl.arch_note">16 × 64</span>. PASCAL3D+ values are scored on every held-out image, Human3.6M on all 17 joints. PAUL is our implementation of its architecture (a 1024-512-256 ReLU encoder, a bottleneck and a mirrored decoder), trained with the same 2D reprojection loss and tuned as in our supplement: the best of the bottleneck sizes, initialisations and learning rates we tried, <span data-fill="paul.setting_note">chosen per dataset</span>. It is not a reproduction of the published PAUL protocol. Deployed parameters count what runs at inference after the linear layers are multiplied out.</p>
+    </div>
+  </section>
+
+  <section id="videos">
+    <div class="wrap">
+      <div class="head">
+        <p class="kicker">Video</p>
+        <h2>Ten seconds of Human3.6M</h2>
+        <p>Every frame is lifted independently; nothing is smoothed. Deep linear and the endpoint-activated network see only the 2D joints. SAM&nbsp;3D Body predicts 12 limb joints, so its skeleton has no spine or head.</p>
+      </div>
+      <div class="video-card">
+        <video controls muted loop playsinline preload="metadata" poster="assets/human-comparison.jpg" aria-label="Human3.6M sequence with deep linear, the endpoint-activated network, SAM 3D Body, VGGT and Depth Anything 3">
+          <source src="assets/human-comparison.mp4" type="video/mp4">
+        </video>
+        <p class="caption">250 frames at 25 fps from subject 9, drawn with the same fixed view and scale. Every prediction is aligned to the ground truth and scored on all 17 joints. *SAM&nbsp;3D Body predicts only 12 of them, so it is aligned and scored on those 12. VGGT and Depth&nbsp;Anything&nbsp;3 receive the photo and are read at the 2D joints, with Depth&nbsp;Anything&nbsp;3 also given the camera calibration.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="release tint">
+    <div class="narrow">
+      <h2>Code and models</h2>
+      <p>Training code and every checkpoint shown on this page will be released after the review period.</p>
+      <span class="pill-note">Anonymous submission</span>
+    </div>
+  </section>
 </main>
-<footer class="wrap"><p>Lifting with Nothing · Anonymous submission</p><p>Layout inspired by <a href="https://2dlfm.github.io/" rel="noreferrer">2D-LFM</a>, <a href="https://3dlfm.github.io/" rel="noreferrer">3D-LFM</a>, and <a href="https://nerfies.github.io/" rel="noreferrer">Nerfies</a>.</p></footer>
+<footer><div class="wrap"><p>Lifting with Nothing · anonymous submission</p></div></footer>
 </body>
 </html>
