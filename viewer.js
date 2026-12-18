@@ -372,7 +372,12 @@
     }
     draw();
     let w = host.clientWidth;
-    new ResizeObserver(() => { if (Math.abs(host.clientWidth - w) > 2) { w = host.clientWidth; draw(); } }).observe(host);
+    // Redrawing also changes the chart height. Keep that write out of resize delivery.
+    new ResizeObserver(() => {
+      if (Math.abs(host.clientWidth - w) <= 2) return;
+      w = host.clientWidth;
+      requestAnimationFrame(draw);
+    }).observe(host);
   }
 
   // ------------------------------------------------------------------ endpoint vs PAUL table (main workbook)
@@ -418,6 +423,7 @@
     const root = $('#explorer');
     const status = $('#status');
     const chips = $('#categories');
+    const picker = $('#category-picker');
     const exControls = $('#example-controls');
     const img = $('#photo-img');
     const photo = $('#photo');
@@ -450,26 +456,47 @@
         st.pitch = Math.max(-1.5, Math.min(1.5, st.pitch + k[1]));
         dirty = true;
       });
-      let last = null;
-      canvas.addEventListener('pointerdown', (e) => { last = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
+      let orbit = null;
+      canvas.addEventListener('pointerdown', (e) => {
+        if (!e.isPrimary || e.button !== 0) return;
+        orbit = { id: e.pointerId, x: e.clientX, y: e.clientY, pending: e.pointerType === 'touch' };
+        canvas.setPointerCapture(e.pointerId);
+      });
       canvas.addEventListener('pointermove', (e) => {
-        if (!last) return;
-        st.yaw += (e.clientX - last[0]) * 0.011;
-        st.pitch = Math.max(-1.5, Math.min(1.5, st.pitch - (e.clientY - last[1]) * 0.011));
-        last = [e.clientX, e.clientY];
+        if (!orbit || orbit.id !== e.pointerId) return;
+        const dx = e.clientX - orbit.x, dy = e.clientY - orbit.y;
+        // Wait for a sideways start so a page swipe never nudges the camera.
+        if (orbit.pending) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) < 7) return;
+          if (Math.abs(dy) >= Math.abs(dx)) { orbit = null; return; }
+          orbit.pending = false;
+        }
+        st.yaw += dx * 0.011;
+        st.pitch = Math.max(-1.5, Math.min(1.5, st.pitch - dy * 0.011));
+        orbit.x = e.clientX;
+        orbit.y = e.clientY;
         dirty = true;
       });
-      const end = () => (last = null);
+      const end = (e) => { if (orbit && orbit.id === e.pointerId) orbit = null; };
       canvas.addEventListener('pointerup', end);
       canvas.addEventListener('pointercancel', end);
+      canvas.addEventListener('lostpointercapture', end);
       canvas.addEventListener('dblclick', () => { st.yaw = HOME.yaw; st.pitch = HOME.pitch; dirty = true; });
       return { m, node, canvas, ctx: canvas.getContext('2d'), name, sub, err };
+    });
+    const compare = h('button', { type: 'button', class: 'compare-images', 'aria-expanded': 'false' }, 'Compare 3 image models');
+    views.find(v => !v.m.ours).node.before(compare);
+    compare.addEventListener('click', () => {
+      const open = compare.getAttribute('aria-expanded') === 'true';
+      compare.setAttribute('aria-expanded', String(!open));
+      compare.textContent = open ? 'Compare 3 image models' : 'Hide image models';
     });
     function sizeCanvases() {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       for (const v of views) {
         const w = v.canvas.clientWidth, hh = v.canvas.clientHeight;
-        if (!w || !hh) continue;
+        if (!w || !hh) { v.w = 0; continue; }
+        v.headerAbove = v.canvas.offsetTop > 0;
         if (v.canvas.width !== Math.round(w * dpr) || v.canvas.height !== Math.round(hh * dpr)) {
           v.canvas.width = Math.round(w * dpr);
           v.canvas.height = Math.round(hh * dpr);
@@ -478,9 +505,12 @@
       }
       dirty = true;
     }
-    new ResizeObserver(sizeCanvases).observe(viewsHost);
+    const resizeViews = new ResizeObserver(sizeCanvases);
+    for (const v of views) resizeViews.observe(v.canvas);
 
     const chipList = [...cats.map((c) => ({ key: c.key, label: c.label })), ...(data.h36m ? [{ key: 'h36m', label: 'Human3.6M' }] : [])];
+    for (const c of chipList) picker.add(new Option(c.label, c.key));
+    picker.addEventListener('change', () => select(picker.value));
     for (const c of chipList) chips.append(h('button', { type: 'button', class: 'chip', 'data-key': c.key, 'aria-pressed': 'false', onclick: () => select(c.key) }, c.label));
 
     function item() {
@@ -509,6 +539,7 @@
       if (key === st.cat) return;
       stopEdit(false);
       st.cat = key;
+      picker.value = key;
       st.ex = 0;
       st.playing = false;
       st.ui = null;
@@ -586,15 +617,19 @@
       const pts = s('g');
       const e = it.edges.map(() => [s('line'), s('line')]);
       e.forEach(([a, b]) => { halo.append(a); lines.append(b); });
+      const targets = [];
       const c = it.xy.map((_, j) => {
         const n = s('circle', { r: 11, class: 'pt', 'stroke-width': 3.2, stroke: '#1d2733' });
         n.append(s('title'));
         n.dataset.j = j;
         pts.append(n);
+        const target = s('circle', { class: 'grab-target', r: 17, 'vector-effect': 'non-scaling-stroke' });
+        targets.push(target);
+        pts.append(target);
         return n;
       });
       overlay.append(halo, lines, pts);
-      overlayNodes = { e, c, key: `${st.cat}:${it.xy.length}:${it.edges.length}` };
+      overlayNodes = { e, c, targets, key: `${st.cat}:${it.xy.length}:${it.edges.length}` };
     }
     function updateOverlay(it, xy) {
       if (!overlayNodes || overlayNodes.key !== `${st.cat}:${xy.length}:${it.edges.length}`) buildOverlay(it);
@@ -609,6 +644,8 @@
         const hidden = !!(it.states && it.states[j] !== 1);
         n.setAttribute('cx', x * 1000);
         n.setAttribute('cy', y * 1000);
+        overlayNodes.targets[j].setAttribute('cx', x * 1000);
+        overlayNodes.targets[j].setAttribute('cy', y * 1000);
         // Bigger handles while editing; the one being dragged is highlighted.
         n.setAttribute('r', st.editing ? (st.drag === j ? 24 : 17) : 11);
         n.setAttribute('fill', st.editing && st.drag === j ? '#ffffff' : hidden ? '#ffffff' : '#ffd43b');
@@ -645,7 +682,8 @@
       return bd <= GRAB_PX ? best : -1;
     }
     overlay.addEventListener('pointerdown', (ev) => {
-      if (!st.editing || !st.xy) return;
+      if (!st.editing || !st.xy || !ev.isPrimary) return;
+      if (ev.pointerType === 'touch' && !ev.target.matches('.pt, .grab-target')) return;
       const j = nearest(ev);
       if (j < 0) return;
       ev.preventDefault();
@@ -655,6 +693,7 @@
       relift();
     });
     overlay.addEventListener('pointermove', (ev) => {
+      if (!ev.isPrimary) return;
       if (st.drag == null) {
         if (st.editing && st.xy) overlay.style.cursor = nearest(ev) >= 0 ? 'grab' : 'default';
         return;
@@ -664,8 +703,9 @@
       relift();
     });
     const endDrag = () => { if (st.drag == null) return; st.drag = null; overlay.style.cursor = ''; const it = item(); if (it) updateOverlay(it, st.xy); };
-    overlay.addEventListener('pointerup', endDrag);
-    overlay.addEventListener('pointercancel', endDrag);
+    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      overlay.addEventListener(event, ev => { if (ev.isPrimary) endDrag(); });
+    }
     async function startEdit() {
       const it = item();
       if (!it || !it.affine) return;
@@ -796,8 +836,8 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, hh);
       const { c, r: radius } = it.bounds;
-      const sc = (Math.min(w, hh - 52) * 0.47) / radius;
-      const ox = w / 2, oy = hh / 2 + 20;
+      const sc = (Math.min(w, hh - (v.headerAbove ? 10 : 52)) * 0.47) / radius;
+      const ox = w / 2, oy = hh / 2 + (v.headerAbove ? 0 : 20);
       const P = (p) => {
         const q = [p[0] - c[0], p[1] - c[1], p[2] - c[2]];
         return [
@@ -833,7 +873,7 @@
         ctx.textAlign = 'center';
         const missing = k === 'endpoint' && !it.endpoint;
         ctx.fillText(missing ? 'Not available for this category yet' : st.editing && v.m.ours ? 'Loading the model…'
-          : it.kind === 'h36m' ? 'No prediction for this frame' : 'No prediction for this example', ox, oy);
+          : it.kind === 'h36m' ? 'No prediction for this frame' : 'No prediction for this example', ox, oy, w - 12);
         return;
       }
       drawSkeleton(ctx, pred.map(P), edges, COLOR[k], 1);

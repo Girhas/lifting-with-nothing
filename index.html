@@ -11,9 +11,9 @@
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=d13c261b5860">
   <title>Lifting with Nothing</title>
-  <script src="viewer.js" defer></script>
+  <script src="viewer.js?v=3c9a8cfa6948" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -355,12 +355,13 @@
       <div class="head">
         <p class="kicker">Interactive</p>
         <h2>Explore the predictions</h2>
-        <p>Drag any 3D view to rotate all five together. Dashed grey is the ground truth. The photo is there for context: our two models only receive the yellow points. Switch on <b>Edit 2D input</b> and drag a point: deep linear and the endpoint-activated network both re-run in this page as you move it, deep linear as one matrix and the endpoint-activated network as three matrices and two GELUs.</p>
+        <p>Drag any 3D view to rotate all five together. On a touchscreen, swipe sideways to rotate and up or down to scroll. Dashed grey is the ground truth. The photo is there for context: our two models only receive the yellow points. Switch on <b>Edit 2D input</b> and drag a point: deep linear and the endpoint-activated network both re-run in this page as you move it, deep linear as one matrix and the endpoint-activated network as three matrices and two GELUs.</p>
       </div>
 
       <div class="explorer" id="explorer">
         <div class="ex-top">
           <div class="chips" id="categories" role="group" aria-label="Category"></div>
+          <label class="category-picker">Category <select id="category-picker"></select></label>
         </div>
         <div class="ex-bar">
           <span id="example-controls"></span>
