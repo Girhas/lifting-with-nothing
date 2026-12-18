@@ -42,6 +42,9 @@ h1{font-size:clamp(2.6rem,6.4vw,4.4rem);line-height:1.04;letter-spacing:-.045em;
 .btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
 .btn.dark:hover{background:#2b3242}
 .btn svg{width:16px;height:16px}
+/* The official mark has a wide white margin. Show the central 18 × 24 pixels. */
+.arxiv-mark{display:grid;place-content:center;width:18px;height:24px;overflow:hidden;mix-blend-mode:multiply}
+.arxiv-mark img{width:54px;max-width:none;height:auto}
 
 .teaser{margin:44px auto 0;width:min(1240px,calc(100% - 32px))}
 .teaser video{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line);background:#fff}
