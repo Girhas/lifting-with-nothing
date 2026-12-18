@@ -33,16 +33,14 @@ img{max-width:100%;display:block}
 
 /* hero */
 .hero{text-align:center;padding:72px 0 28px}
-.venue{display:inline-block;font-size:.8rem;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin:0 0 18px}
 h1{font-size:clamp(2.6rem,6.4vw,4.4rem);line-height:1.04;letter-spacing:-.045em;margin:0 0 20px;font-weight:780}
 .lede{font-size:clamp(1.12rem,2.1vw,1.42rem);line-height:1.5;color:var(--ink-2);max-width:760px;margin:0 auto 22px;letter-spacing:-.01em}
-.authors{color:var(--muted);margin:0 0 26px}
+.authors{color:var(--ink-2);margin:0 auto 24px;line-height:1.75;text-wrap:balance}
 .links{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
 .btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line-2);background:#fff;padding:9px 18px;border-radius:999px;font-weight:600;font-size:.92rem;color:var(--ink)}
 .btn:hover{text-decoration:none;background:var(--soft)}
 .btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
 .btn.dark:hover{background:#2b3242}
-.btn[aria-disabled=true]{color:var(--faint);background:var(--soft);border-color:var(--line);cursor:default}
 .btn svg{width:16px;height:16px}
 
 .teaser{margin:44px auto 0;width:min(1240px,calc(100% - 32px))}
@@ -192,7 +190,6 @@ tr.total td:first-child{font-weight:650}
 
 .release{text-align:center}
 .release p{color:var(--ink-2)}
-.pill-note{display:inline-block;margin-top:6px;font-size:.84rem;color:var(--muted);border:1px solid var(--line-2);border-radius:999px;padding:6px 14px;background:#fff}
 footer{border-top:1px solid var(--line);padding:28px 0 40px;font-size:.84rem;color:var(--muted);text-align:center}
 footer p{margin:4px 0}
 
